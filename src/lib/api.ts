@@ -71,7 +71,7 @@ export interface ContractDocumentRequest {
     clauses?: Array<{ id_clause: number; titre: string; description: string | null }>
     montant: number
     statut: 'brouillon' | 'a-verifier' | 'en-cours' | 'valide' | 'refuse'
-    statut_paiement: 'en-attente' | 'a-verifier' | 'conforme' | 'non-conforme'
+    statut_paiement: 'en-attente' | 'paiement-en-cours' | 'a-verifier' | 'conforme' | 'non-conforme'
     moyen_paiement?: string | null
     reference_operateur?: string | null
     has_payment_proof?: boolean
@@ -1553,6 +1553,29 @@ export const api = {
             body,
         })
     },
+    startOrangeMoneyDocumentPayment(id: number) {
+        return request<{
+            order_id: string
+            reference: string
+            amount: number
+            montant: number
+            currency: string
+            status: 'pending'
+            payment_url: string
+        }>(`/payments/orange-money/documents/${id}`, { method: 'POST', body: JSON.stringify({}) })
+    },
+    orangeMoneyPaymentStatus(orderId: string) {
+        return request<{
+            order_id: string
+            status: 'pending' | 'success' | 'failed' | 'expired'
+            target_type: 'contract' | 'document'
+            amount: number
+            currency: string
+            paidCount?: number
+            total?: number
+            allPaid?: boolean
+        }>(`/payments/orange-money/${encodeURIComponent(orderId)}`)
+    },
     uploadSignedContractAnnex(id: number, type: 'autorisation' | 'mandat', document: File) {
         const body = new FormData()
         body.set('document', document)
@@ -1669,6 +1692,20 @@ export const api = {
             total: number
             allPaid: boolean
         }>(`/candidatures/contrats/${contratId}/paiement`, {method: 'POST', body: JSON.stringify(payload)})
+    },
+    startOrangeMoneyContractPayment(contratId: string | number) {
+        return request<{
+            order_id: string
+            reference: string
+            amount: number
+            montant: number
+            currency: string
+            status: 'pending'
+            payment_url: string
+        }>(`/payments/orange-money/contracts/${contratId}`, {
+            method: 'POST',
+            body: JSON.stringify({}),
+        })
     },
 
     // ===== GESTION DES ÉQUIPES =====

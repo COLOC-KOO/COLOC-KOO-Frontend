@@ -224,7 +224,7 @@ export default function ContratsEDL() {
   })
   const [selectedClauses, setSelectedClauses] = useState<number[]>([])
   const [step, setStep] = useState<Step>('details')
-  const [pageTab, setPageTab] = useState<PageTab>('create')
+  const [pageTab, setPageTab] = useState<PageTab>(() => new URLSearchParams(location.search).get('tab') === 'requests' ? 'requests' : 'create')
   const [clauses, setClauses] = useState<Array<{ id_clause: number; titre: string; description: string }>>([])
   const [mobileMoney, setMobileMoney] = useState<Array<{ nom: string; numero: string; couleur: string; hint: string }>>([])
   const [paymentMethod, setPaymentMethod] = useState('')
@@ -507,6 +507,11 @@ export default function ContratsEDL() {
     setBusy(true)
     setError('')
     try {
+      if (paymentMethod === 'Orange Money') {
+        const payment = await api.startOrangeMoneyDocumentPayment(draft.id)
+        window.location.assign(payment.payment_url)
+        return
+      }
       await api.submitContractDocumentPayment(draft.id, {
         moyen_paiement: paymentMethod,
         reference_operateur: paymentReference.trim(),
@@ -828,7 +833,7 @@ export default function ContratsEDL() {
             {step === 'payment' && (
               <div>
                 <h2 className="bebas text-2xl">Paiement Mobile Money</h2>
-                <p className="mb-4 text-sm text-muted-foreground">Sélectionne un moyen configuré, effectue le transfert puis saisis la référence opérateur. Sans accès à l’API officielle de l’opérateur, la référence et le montant seront vérifiés manuellement par notre équipe avant validation.</p>
+                <p className="mb-4 text-sm text-muted-foreground">Avec Orange Money, tu seras redirigé vers la page sécurisée de l’opérateur et le paiement sera confirmé automatiquement. MVola reste vérifié manuellement par notre équipe.</p>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {mobileMoney.map((option) => (
                     <button key={option.nom} type="button" onClick={() => setPaymentMethod(option.nom)} className={`rounded-xl border p-4 text-left ${paymentMethod === option.nom ? 'border-brand-cyan bg-brand-cyan-light' : 'border-border'}`}>
@@ -839,7 +844,7 @@ export default function ContratsEDL() {
                   ))}
                 </div>
                 {mobileMoney.length === 0 && <p role="alert" className="mt-3 text-sm text-red-600">Aucun moyen de paiement n’est configuré. Contacte l’équipe Coloc’KOO.</p>}
-                <label className="mt-4 block text-sm"><span className="mb-1 block font-semibold">Référence du transfert *</span><input value={paymentReference} onChange={(event) => setPaymentReference(event.target.value)} maxLength={255} className="w-full rounded-lg border border-border px-3 py-2.5 font-mono" autoComplete="off" /><span className="mt-1 block text-xs text-muted-foreground">La référence seule ne confirme pas le paiement : l’équipe la comparera au reçu et au relevé Mobile Money.</span></label>
+                {paymentMethod !== 'Orange Money' && <label className="mt-4 block text-sm"><span className="mb-1 block font-semibold">Référence du transfert *</span><input value={paymentReference} onChange={(event) => setPaymentReference(event.target.value)} maxLength={255} className="w-full rounded-lg border border-border px-3 py-2.5 font-mono" autoComplete="off" /><span className="mt-1 block text-xs text-muted-foreground">La référence seule ne confirme pas le paiement : l’équipe la comparera au reçu et au relevé Mobile Money.</span></label>}
                 {paymentMethod.toLowerCase().includes('mvola') && (
                   <label className="mt-4 block text-sm">
                     <span className="mb-1 block font-semibold">Capture du message de confirmation MVola * (PNG, JPEG ou WebP, 5 Mo maximum)</span>
@@ -855,7 +860,7 @@ export default function ContratsEDL() {
                   </label>
                 )}
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/50 p-3 sm:p-4"><span className="min-w-0 break-words font-semibold">{isDocumentType} · {draft?.reference}</span><strong className="bebas shrink-0 text-2xl text-brand-magenta">{Number(draft?.montant || 0).toLocaleString('fr-FR')} Ar</strong></div>
-                <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-between sm:gap-3"><button type="button" onClick={() => setStep('preview')} className="w-full rounded-xl border border-border px-4 py-3 text-sm font-semibold sm:w-auto">Retour à l’aperçu</button><button type="button" disabled={busy || !paymentMethod || paymentReference.trim().length < 4 || (paymentMethod.toLowerCase().includes('mvola') && !paymentProof)} onClick={() => void submitPayment()} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-green px-5 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}Soumettre le paiement</button></div>
+                <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-between sm:gap-3"><button type="button" onClick={() => setStep('preview')} className="w-full rounded-xl border border-border px-4 py-3 text-sm font-semibold sm:w-auto">Retour à l’aperçu</button><button type="button" disabled={busy || !paymentMethod || (paymentMethod !== 'Orange Money' && paymentReference.trim().length < 4) || (paymentMethod.toLowerCase().includes('mvola') && !paymentProof)} onClick={() => void submitPayment()} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-green px-5 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}{paymentMethod === 'Orange Money' ? 'Payer avec Orange Money' : 'Soumettre le paiement'}</button></div>
               </div>
             )}
           </section>

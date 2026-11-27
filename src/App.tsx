@@ -13,6 +13,7 @@ import Contact from './pages/Contact'
 import CGU from './pages/CGU'
 import Services from './pages/Services'
 import ContratsEDL from './pages/ContratsEDL'
+import OrangeMoneyReturn from './pages/OrangeMoneyReturn'
 import ProfilsRechercheLogement from './pages/ProfilsRechercheLogement'
 import Auth from './pages/Auth'
 import Compte from './pages/Compte'
@@ -177,6 +178,7 @@ function AppRoutes() {
       <Route path="/cgu" element={<CGU />} />
       <Route path="/services" element={<Services />} />
       <Route path="/contrats-edl" element={<ContratsEDL />} />
+      <Route path="/paiement/retour-orange" element={<OrangeMoneyReturn />} />
       <Route path="/profils-recherche-logement" element={<ProfilsRechercheLogement />} />
       <Route path="/auth" element={<Auth />} />
       <Route path="/compte" element={<Compte />} />
