@@ -8,6 +8,12 @@
   "empty": "No listings found",
   "emptySub": "Try adjusting your search filters",
   "emptyInLocation": "There are currently no listings available in “{{location}}”. Try another city or check back later.",
+  "availableCount": "{{count}} available listing",
+  "availableCountZero": "0 available listings",
+  "announcementsCount": "{{count}} listing",
+  "announcementsCountZero": "0 listings",
+  "profileSearchLink": "View profiles also searching in {{city}}",
+  "depositAnnouncement": "Post a listing",
   "postCta": "Click here to post a listing and find your next tenants for free.",
   "filters": {
     "types": {

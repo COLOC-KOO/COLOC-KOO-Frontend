@@ -8,6 +8,12 @@
   "empty": "Tsy misy fampilazana hita",
   "emptySub": "Andramo ovaina ny sivanao",
   "emptyInLocation": "Tsy misy trano atolotra ao « {{location}} » amin’izao fotoana izao. Andramo tanàna hafa na miverena afaka kelikely.",
+  "availableCount": "{{count}} trano azo ampiasaina",
+  "availableCountZero": "Mbola tsy misy trano hifampizarana",
+  "announcementsCount": "{{count}} fampilazana",
+  "announcementsCountZero": "Mbola tsy misy fampilazana",
+  "profileSearchLink": "Hijery ireo olona izay mitady any {{city}}",
+  "depositAnnouncement": "Hametraka fampilazana",
   "postCta": "Tsindrio eto raha toa ka hametraka fampilazana sy hitady maimaim-poana ny mpiara-manofa tranonao manaraka. ",
   "filters": {
     "types": {
