@@ -817,13 +817,17 @@ export default function ContratsEDL() {
                 <p className="mb-4 text-sm text-muted-foreground">Aperçu en lecture seule, affiché page par page. Vérifie les informations avant de continuer vers le paiement.</p>
                 <div aria-label="Pages de l’aperçu du document" className="max-h-[70vh] space-y-4 overflow-auto rounded-xl border border-border bg-slate-100 p-3 sm:p-5">
                   {previewPages.map((page, index) => (
-                    <img
-                      key={index}
-                      src={`data:image/png;base64,${page}`}
-                      alt={`Page ${index + 1} de l’aperçu`}
-                      className="mx-auto block h-auto w-full max-w-[850px] bg-white shadow"
-                      draggable={false}
-                    />
+                    <div key={index} className="relative mx-auto w-full max-w-[850px] bg-white shadow">
+                      <img
+                        src={`data:image/png;base64,${page}`}
+                        alt={`Page ${index + 1} de l’aperçu`}
+                        className="block h-auto w-full"
+                        draggable={false}
+                      />
+                      <span aria-hidden="true" className="pointer-events-none absolute bottom-8 right-6 -rotate-12 bg-white/70 px-2 py-1 text-xs font-bold tracking-widest text-slate-500/70">
+                        APERÇU
+                      </span>
+                    </div>
                   ))}
                 </div>
                 <div className="mt-5 flex flex-wrap justify-between gap-3"><button type="button" onClick={() => setStep('details')} className="rounded-xl border border-border px-4 py-2 text-sm font-semibold">Modifier les informations</button><button type="button" disabled={busy} onClick={() => void continueToPayment()} className="inline-flex items-center gap-2 rounded-xl bg-brand-magenta px-5 py-3 text-sm font-bold text-white disabled:opacity-60">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Continuer vers le paiement <ArrowRight className="h-4 w-4" /></button></div>
