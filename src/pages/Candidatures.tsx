@@ -1313,13 +1313,13 @@ export default function Candidatures() {
       setContractError(t('contract.paymentMethod'));
       return;
     }
-    if (paymentReference.trim().length < 4) {
+    if (paymentMethod !== 'Orange Money' && paymentReference.trim().length < 4) {
       setContractError(t('contract.paymentRef'));
       return;
     }
     const contractId = payContractId ?? createdContracts[0]?.id_contrat;
     if (!contractId) {
-      await finalizeContract();
+      setContractError("Aucun contrat n’est disponible pour ce paiement. Recharge la page et réessaie.");
       return;
     }
     const total = createdContracts.reduce(
@@ -1329,6 +1329,11 @@ export default function Candidatures() {
     setContractSubmitting(true);
     setContractError(null);
     try {
+      if (paymentMethod === 'Orange Money') {
+        const payment = await api.startOrangeMoneyContractPayment(contractId);
+        window.location.assign(payment.payment_url);
+        return;
+      }
       const res = await api.submitContractPayment(contractId, {
         moyen_paiement: paymentMethod as "MVOLA" | "Orange Money",
         reference_operateur: paymentReference.trim(),
@@ -1359,10 +1364,8 @@ export default function Candidatures() {
   }
 
   function scanQrAndPay(operator: string) {
-    const reference = `QR-${Date.now()}`;
     setMoyenPaiement(operator);
-    setPayRef(reference);
-    void confirmPayment(operator, reference);
+    setPayRef('');
   }
 
   function showPaymentCelebration() {

@@ -182,6 +182,7 @@ function InteractiveListingsMap({
   locationLabel: string;
 }) {
   const navigate = useNavigate();
+  const { t } = useTranslation("annonces");
   const [activeId, setActiveId] = useState<string | null>(null);
   const listRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
@@ -245,7 +246,9 @@ function InteractiveListingsMap({
       <aside className="max-h-[calc(100vh-190px)] overflow-y-auto border-l border-sc-bd bg-white">
         <div className="sticky top-0 z-10 border-b border-sc-bd bg-white px-4 py-4">
           <h2 className="text-lg font-extrabold text-sc-dark">
-            {listings.length} annonce{listings.length > 1 ? "s" : ""} · {locationLabel}
+            {listings.length === 0
+              ? t("annonces:announcementsCountZero")
+              : t("annonces:announcementsCount", { count: listings.length })} · {locationLabel}
           </h2>
         </div>
         <div className="space-y-3 p-4">
@@ -830,7 +833,9 @@ export default function Annonces() {
           <p className="text-xs text-sc-gr2">
             {loading
               ? t("common:common.loading")
-              : `${visibleListings.length} logement${visibleListings.length > 1 ? "s" : ""} disponible${visibleListings.length > 1 ? "s" : ""}`}
+              : visibleListings.length === 0
+                ? t("annonces:availableCountZero")
+                : t("annonces:availableCount", { count: visibleListings.length })}
           </p>
         </div>
 
@@ -1117,7 +1122,7 @@ export default function Annonces() {
               className="mx-auto flex w-fit items-center gap-2 rounded-xl bg-green-600 px-5 py-2.5 text-sm font-medium text-white shadow-md transition-colors hover:bg-green-700"
             >
               <Users className="h-4 w-4 text-white" />
-              Voir les profils qui recherchent aussi à {searchedCityLabel}
+              {t("annonces:profileSearchLink", { city: searchedCityLabel })}
             </Link>
           </div>
         )}
@@ -1131,11 +1136,13 @@ export default function Annonces() {
           />
         ) : (
           <div className="flex-1 px-4 py-5">
-            <div className={`mb-4 flex items-center ${visibleListings.length === 0 ? "justify-center text-center" : "justify-between"}`}>
-              <h2 className="font-bebas text-xl text-sc-dark tracking-wide">
-                {visibleListings.length} annonce{visibleListings.length > 1 ? "s" : ""}
-              </h2>
-            </div>
+            {visibleListings.length > 0 && (
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="font-bebas text-xl text-sc-dark tracking-wide">
+                  {t("annonces:announcementsCount", { count: visibleListings.length })}
+                </h2>
+              </div>
+            )}
 
             {visibleListings.length === 0 && feedCampaigns.length === 0 && !loading && (
               <div className="text-center py-16">
@@ -1148,7 +1155,7 @@ export default function Annonces() {
                     className="inline-flex items-center gap-2 rounded-xl bg-brand-cyan px-5 py-2.5 text-sm font-semibold text-white shadow-md transition-colors hover:bg-brand-cyan-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan focus-visible:ring-offset-2"
                   >
                     <PlusCircle className="h-4 w-4" />
-                    Déposer une annonce
+                    {t("annonces:depositAnnouncement")}
                   </Link>
                 )}
               </div>

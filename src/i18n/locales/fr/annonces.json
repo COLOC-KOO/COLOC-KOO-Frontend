@@ -8,6 +8,12 @@
   "empty": "Aucune annonce trouvée",
   "emptySub": "Essayez de modifier vos filtres de recherche",
   "emptyInLocation": "Aucune annonce n’est actuellement disponible à « {{location}} ». Essayez une autre ville ou revenez plus tard.",
+  "availableCount": "{{count}} logement disponible",
+  "availableCountZero": "0 logement disponible",
+  "announcementsCount": "{{count}} annonce",
+  "announcementsCountZero": "0 annonce",
+  "profileSearchLink": "Voir les profils qui recherchent aussi à {{city}}",
+  "depositAnnouncement": "Déposer une annonce",
   "postCta": "Cliquer ici pour déposer une annonce et trouver gratuitement vos prochains locataires.",
   "filters": {
     "types": {

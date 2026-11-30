@@ -398,7 +398,7 @@ export function ContractWizardModal({
         {contractStep === "paiement" && (
           <div className="mt-6 space-y-4">
             <h3 className="bebas text-2xl text-brand-dark">Choix du mode de règlement</h3>
-            <p className="text-center text-xs text-muted-foreground">Scanne le QR code ou utilise le numéro indiqué, puis renseigne la référence de ton transfert.</p>
+            <p className="text-center text-xs text-muted-foreground">Orange Money ouvre une page de paiement sécurisée. Pour MVola, effectue le transfert puis saisis sa référence.</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {mobileMoneyList.map((option) => (
                 <button
@@ -409,40 +409,44 @@ export function ContractWizardModal({
                   className={`rounded-xl border px-3 py-3 text-left transition ${moyenPaiement === option.nom ? "border-brand-cyan bg-brand-cyan-light shadow-sm" : "border-border bg-card hover:border-brand-cyan"}`}
                 >
                   <div className="flex items-start gap-3">
-                    <QrPreview
-                      onScan={() => onQrScan(option.nom)}
-                      operator={option.nom}
-                      numero={option.numero}
-                      couleur={option.couleur}
-                      hint={option.hint}
-                    />
+                    {option.nom === "Orange Money" ? (
+                      <div className="grid h-16 w-16 shrink-0 place-items-center rounded-lg border border-orange-200 bg-orange-50 text-center text-[10px] font-bold text-orange-700">Paiement<br />sécurisé</div>
+                    ) : (
+                      <QrPreview
+                        onScan={() => onQrScan(option.nom)}
+                        operator={option.nom}
+                        numero={option.numero}
+                        couleur={option.couleur}
+                        hint={option.hint}
+                      />
+                    )}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-semibold" style={{ color: option.couleur }}>{repairUtf8Text(option.nom)}</span>
                         {moyenPaiement === option.nom && <Check className="h-4 w-4 shrink-0 text-brand-green-dark" />}
                       </div>
-                      <div className="mt-2 font-mono text-sm font-bold text-brand-dark">{option.numero}</div>
-                      <div className="mt-1 text-xs leading-relaxed text-muted-foreground">{repairUtf8Text(option.hint)}</div>
+                      {option.nom !== "Orange Money" && <div className="mt-2 font-mono text-sm font-bold text-brand-dark">{option.numero}</div>}
+                      <div className="mt-1 text-xs leading-relaxed text-muted-foreground">{option.nom === "Orange Money" ? "Tu seras redirigé vers Orange Money pour confirmer le montant exact." : repairUtf8Text(option.hint)}</div>
                     </div>
                   </div>
                 </button>
               ))}
             </div>
-            <div>
+            {moyenPaiement !== "Orange Money" && <div>
               <label className="mb-1 block text-center text-xs font-bold uppercase tracking-[0.08em] text-brand-dark">Référence de paiement Mobile money *</label>
               <div className="mb-2 text-center text-[11px] font-medium text-brand-magenta">Les frais de l'opérateur sont à la charge de l'acheteur.</div>
               <input className="input text-center font-mono font-bold tracking-wider" value={payRef} onChange={(event) => onPayRefChange(event.target.value)} placeholder="Ex : MP240607.1234.A56789" autoComplete="off" />
-            </div>
+            </div>}
             <div className="flex flex-wrap items-center justify-between gap-x-3 rounded-xl border border-border bg-gradient-to-r from-muted/50 to-muted/20 px-4 py-3.5">
               <span className="text-sm font-bold text-brand-dark">{myShare != null && myShare > 0 ? "Ta part à régler" : priceLabel}</span>
               <span className="bebas text-2xl font-bold tracking-wide text-brand-magenta">{fmtAr(displayedAmount)} Ar</span>
             </div>
             <p className="flex items-start gap-2 rounded-xl border border-brand-cyan/25 bg-brand-cyan-light/40 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-cyan" />
-              <span>Après validation, le paiement sera vérifié par notre équipe et la commande sera traitée.</span>
+              <span>{moyenPaiement === "Orange Money" ? "Le paiement ne sera reconnu qu’après confirmation par Orange Money." : "Après validation, le paiement sera vérifié par notre équipe et la commande sera traitée."}</span>
             </p>
-            <button type="button" onClick={onConfirmPayment} disabled={contractSubmitting} className="w-full rounded-xl bg-brand-magenta px-5 py-3.5 text-sm font-bold text-white shadow-md transition hover:brightness-95 active:scale-[0.99] disabled:opacity-60">
-              {contractSubmitting ? "Enregistrement..." : "Régler ma commande"}
+            <button type="button" onClick={onConfirmPayment} disabled={contractSubmitting || !moyenPaiement || (moyenPaiement !== "Orange Money" && payRef.trim().length < 4)} className="w-full rounded-xl bg-brand-magenta px-5 py-3.5 text-sm font-bold text-white shadow-md transition hover:brightness-95 active:scale-[0.99] disabled:opacity-60">
+              {contractSubmitting ? "Préparation du paiement..." : moyenPaiement === "Orange Money" ? "Continuer vers Orange Money" : "Régler ma commande"}
             </button>
             <div className="flex items-center justify-between pt-1 text-xs">
               <button type="button" onClick={() => onSetContractStep("contenu")} className="text-muted-foreground transition hover:text-foreground">
