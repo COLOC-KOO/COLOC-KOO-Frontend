@@ -521,11 +521,13 @@ export default function ContratsEDL() {
     if (type === 'contrat') {
       const levels = fields.niveaux_texte.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
       if (!levels.length || levels.length > 3 || levels.some((line) => {
-        const [label, description] = line.split('|').map((part) => part.trim())
+        const separatorIndex = line.indexOf('|') >= 0 ? line.indexOf('|') : line.indexOf(':')
+        const label = separatorIndex >= 0 ? line.slice(0, separatorIndex).trim() : ''
+        const description = separatorIndex >= 0 ? line.slice(separatorIndex + 1).trim() : ''
         return !label || !description
       })) {
         setSummaryEditField('niveaux_texte')
-        setError('Pour chaque niveau, indique le libellé et la description séparés par « | » (3 niveaux maximum).')
+        setError('Pour chaque niveau, indique le libellé et la description séparés par « | » ou « : » (3 niveaux maximum).')
         return
       }
     }
@@ -778,7 +780,7 @@ export default function ContratsEDL() {
                   {field('quartier', 'Quartier')}
                   {field('ville', 'Ville', true)}
                   {type === 'contrat' && field('type_bien', 'Type de bien (appartement, maison…)', true)}
-                  {type === 'contrat' && <label className="block text-sm sm:col-span-2"><span className="mb-1 block font-semibold">Niveaux du logement *</span><textarea id="niveaux_texte" rows={3} value={fields.niveaux_texte} onChange={(event) => updateField('niveaux_texte', event.target.value)} placeholder="Une ligne par niveau : libellé | description (ex. RDC | salon, cuisine ; R+1 | chambres)" className="w-full rounded-lg border border-border bg-white px-3 py-2.5" /><span className="mt-1 block text-xs text-muted-foreground">Sépare le nom et la description par « | », par exemple : RDC | salon, cuisine.</span></label>}
+                  {type === 'contrat' && <label className="block text-sm sm:col-span-2"><span className="mb-1 block font-semibold">Niveaux du logement *</span><textarea id="niveaux_texte" rows={3} value={fields.niveaux_texte} onChange={(event) => updateField('niveaux_texte', event.target.value)} placeholder="Une ligne par niveau : libellé | description ou libellé : description" className="w-full rounded-lg border border-border bg-white px-3 py-2.5" /><span className="mt-1 block text-xs text-muted-foreground">Sépare le nom et la description par « | » ou « : », par exemple : RDC : salon, cuisine.</span></label>}
                 </div>
                 {type === 'contrat' && (
                   <div className="grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-2">
